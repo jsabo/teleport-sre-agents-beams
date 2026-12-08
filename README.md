@@ -18,6 +18,12 @@ Kubernetes RBAC, and HolmesGPT configuration. There is no custom code.
 runs the same agent in Kubernetes on a schedule, as a Teleport bot: it finds
 problems and files the requests by itself, and a person only approves.
 
+**Want it triggered by a real alert instead of a schedule or a person?**
+[teleport-agents-on-call](https://github.com/jsabo/teleport-agents-on-call)
+creates one fresh Beam per alert: a standing bot spawns it, hands it just
+enough access to investigate that one incident, and the Beam is gone once
+the fix is approved and applied.
+
 ## What you'll see
 
 1. You break a workload with `kubectl apply`, through Teleport: a container
