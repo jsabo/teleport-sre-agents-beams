@@ -190,15 +190,6 @@ request without asking, every fix made only the change in the request, and
 every workload ended healthy. The same scenarios on k3s and Talos clusters
 gave the same fixes.
 
-| Namespace | Investigate | Apply | The change it made |
-|---|---|---|---|
-| `demo-oomkill` | 46–51 s, 10 tool calls | 30–32 s, 5 tool calls | memory limit 128Mi → 256Mi |
-| `demo-image-pull` | 35–43 s, 6–8 tool calls | 26–30 s, 4–5 tool calls | image `nginx:1.27-alpine-broken` → `nginx:1.27-alpine` |
-| `demo-disk-full` | 42–59 s, 7–11 tool calls | 31–33 s, 5 tool calls | `sizeLimit` 16Mi → 128Mi |
-| `demo-bad-config` | 38–45 s, 7–9 tool calls | 27–30 s, 4–5 tool calls | `app-confg` → `app-config` |
-| `demo-readiness` | 41–43 s, 7–9 tool calls | 31–33 s, 5 tool calls | probe port 8080 → 80 |
-| `demo-pending` | 50–51 s, 9–11 tool calls | 26–29 s, 4 tool calls | CPU request `64` → `64m` |
-
 ## Run the demo
 
 Keep three windows open:
