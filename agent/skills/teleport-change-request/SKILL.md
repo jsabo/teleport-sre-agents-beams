@@ -33,7 +33,7 @@ nothing else.
 4. **File one request** with that resource ID:
 
    ```
-   tsh request create --nowait --max-duration 15m --roles sre-agent-write \
+   tsh request create --nowait --max-duration 30m --roles sre-agent-write \
      --resource <resource ID> \
      --reason "<root cause>. Will call: <tool> <kind> <namespace>/<name>: set <field> from <old> to <new>"
    ```

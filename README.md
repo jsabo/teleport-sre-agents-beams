@@ -8,8 +8,8 @@ request. Teleport decides which tools it may call, records every call with
 its arguments, and the calls reach Kubernetes as the Beam's own identity, not
 a shared service account.
 
-Everything is standard parts: Teleport roles, Access Requests and MCP access,
-the upstream [kubernetes-mcp-server](https://github.com/containers/kubernetes-mcp-server),
+Everything is standard parts: Teleport roles, [Access Requests](https://www.beams.run/docs/identity/access-requests/)
+and MCP access, the upstream [kubernetes-mcp-server](https://github.com/containers/kubernetes-mcp-server),
 Kubernetes RBAC, and HolmesGPT configuration. There is no custom code.
 
 **Don't have Beams yet?** [Try it free](https://www.beams.run/signup.html).
@@ -164,7 +164,8 @@ own roles' tools, not the agent's. `demo` is listed as a Kubernetes cluster.
 tsh phase apply -f beams/sre-agent.yaml
 ```
 
-This builds a Beams phase, an image in two layers: `sre-agent-tools`
+This builds a [Beams phase](https://www.beams.run/docs/phases/getting-started/),
+an image in two layers: `sre-agent-tools`
 installs HolmesGPT on the default Beams image, and `sre-agent` adds
 `agent/`. It takes about 2½ minutes. `agent/clusters.yaml` already lists the
 `demo` cluster.
@@ -228,7 +229,8 @@ Keep three windows open:
    ```
 
    This creates a Beam from the phase and opens a shell in it. The Beam
-   holds only `sre-agent`, none of your other roles, and none of your
+   [delegates](https://www.beams.run/docs/identity/delegation/) only
+   `sre-agent` from your own roles, none of the rest, and none of your
    connected accounts such as GitHub. If you close the shell, `tsh beams ls`
    lists your Beams and `tsh beams ssh <beam>` opens a new one.
 
@@ -265,8 +267,10 @@ Keep three windows open:
    tsh request review --approve --reason="<why>" <request ID>
    ```
 
-   The request expires 15 minutes after the agent filed it, approved or not.
-   Nothing retries: if it expires, run step 3 again for a new request.
+   The request expires after the time set in `sre-agent`'s
+   `request.max_duration` (`teleport/roles.yaml`), 30 minutes by default,
+   approved or not. Nothing retries: if it expires, run step 3 again for a
+   new request.
 
 5. **Use the approved request.** In the Beam, run the two lines the agent
    printed. The first saves the request to `request.txt`, because while the
@@ -375,7 +379,8 @@ it.
 3. **Writes need an approved request.** The agent files a Teleport Access
    Request for the role `sre-agent-write` on one cluster's app, with every
    change in the reason. A person approves or denies it. An approval lasts at
-   most 15 minutes.
+   most 30 minutes (`sre-agent`'s `request.max_duration` in
+   `teleport/roles.yaml`).
 4. **Every call runs as the caller.** Teleport adds a token for the caller to
    each request (`Authorization: Bearer {{internal.id_token}}`, valid for at
    most 10 minutes). kubernetes-mcp-server passes it on to the Kubernetes
@@ -392,7 +397,7 @@ it.
 | Who | Can read | Can change |
 |---|---|---|
 | A Beam holding `sre-agent` | workloads, events and logs in every connected cluster, not Secrets | nothing |
-| The same Beam with an approved `sre-agent-write` | the same | workloads in the listed namespaces of one cluster, for up to 15 minutes |
+| The same Beam with an approved `sre-agent-write` | the same | workloads in the listed namespaces of one cluster, for up to 30 minutes |
 | Anything that reaches the MCP server without Teleport | nothing | nothing |
 
 The [Beams Kubernetes guide](https://www.beams.run/docs/mcp/k8s-clusters/)
@@ -404,7 +409,8 @@ an MCP app is what lets Teleport filter and record each tool call.
 
 | Symptom | Cause and fix |
 |---|---|
-| `invalid access request "<id>"` from `tsh login --request-id` | the request expired, 15 minutes after it was created. Start again from step 3 of Run the demo. |
+| `invalid access request "<id>"` from `tsh login --request-id` | the request expired, 30 minutes after it was created by default. Start again from step 3 of Run the demo. |
+| A session gets flagged as "passed an AWS secret access key" or similar, but didn't | Beams classifiers are LLM judges, not regexes; a long hex or UUID string quoted in the agent's own narration can be misread as key material. Check the flagged text in the session summary before treating it as a real exposure. |
 | `ERROR: Active profile expired.` in the Beam | a dropped or expired request left `tsh` on its certificate. Run `tsh login`. |
 | HolmesGPT says the write tools are missing | the request is not approved, or step 5 of Run the demo was skipped. Check with the reviewer, then run step 5. |
 | `'dict' object has no attribute 'builtin_allowlist'` | a HolmesGPT 0.49.0 bug; add `--refresh-toolsets` to `holmes ask`. |
@@ -461,9 +467,12 @@ an MCP app is what lets Teleport filter and record each tool call.
 ## Limits
 
 - An approval grants the three write tools on one cluster's app for up to
-  15 minutes, not one specific call. The skill tells HolmesGPT to make only
-  the calls in the reason, and the audit log shows exactly which calls it
-  made.
+  30 minutes (`sre-agent`'s `request.max_duration` in `teleport/roles.yaml`),
+  not one specific call. The skill tells HolmesGPT to make only the calls in
+  the reason, and the audit log shows exactly which calls it made.
+- A Beam is [never reused](https://www.beams.run/docs/runtime/limits/) and
+  expires on its own after about 11 hours regardless of what you do with it;
+  `tsh beams rm` just removes it from `tsh beams ls` sooner.
 - The write group may update and scale Deployments, StatefulSets and
   DaemonSets and delete Pods. It cannot read Secrets, change ConfigMaps or
   RBAC, or create anything. Edit `cluster/sre-mcp/templates/rbac.yaml` to
