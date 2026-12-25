@@ -1,17 +1,17 @@
 # The Kubernetes clusters the agent can reach: one entry per cluster, named
-# <cluster>, connecting to its Teleport MCP app sre-mcp-<cluster>. The Beams
+# <cluster>, connecting to its Teleport MCP app k8s-mcp-<cluster>. The Beams
 # phase copies this file to /etc/holmes/config/custom_toolset.yaml, which
 # HolmesGPT loads on every run.
 #
 # To add a cluster, uncomment the example and put its name in all three
 # places, then rebuild the phase.
 mcp_servers:
-  demo:
-    description: Kubernetes cluster demo, through Teleport.
+  kind:
+    description: Kubernetes cluster kind, through Teleport.
     config: &tsh
       mode: stdio
       command: tsh
-      args: [mcp, connect, sre-mcp-demo]
+      args: [mcp, connect, k8s-mcp-kind]
       # MCP clients start servers with a minimal environment; tsh needs these
       # to find the agent's Teleport identity.
       env:

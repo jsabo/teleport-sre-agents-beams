@@ -1,8 +1,8 @@
 # HolmesGPT configuration for SRE agents governed by Teleport. The Beams phase
 # copies it to ~/.holmes/config.yaml in every Beam.
 #
-# The agent's only route to Kubernetes is the sre-mcp MCP app of each
-# cluster, reached through Teleport with `tsh mcp connect`. Teleport decides
+# The agent's only route to Kubernetes is the k8s-mcp-<cluster> MCP app of
+# each cluster, reached through Teleport with `tsh mcp connect`. Teleport decides
 # which tools each call may use and records every call. The clusters are
 # listed in agent/clusters.yaml.
 model: sonnet   # defined in model_list.yaml

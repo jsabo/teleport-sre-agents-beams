@@ -1,5 +1,5 @@
-# A local Kubernetes cluster for the demo, named demo, whose API server
-# accepts Teleport's tokens for the app sre-mcp-demo (README Quickstart).
+# A local Kubernetes cluster for the demo, named kind, whose API server
+# accepts Teleport's tokens for the app k8s-mcp-kind (README Quickstart).
 # Replace TELEPORT_PROXY with your proxy address, for example with sed.
 #
 # The settings are the same as docs/kubernetes-trust.md: username = the
@@ -7,7 +7,7 @@
 # "teleport-oidc:".
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
-name: demo
+name: kind
 nodes:
   - role: control-plane
     kubeadmConfigPatches:
@@ -16,7 +16,7 @@ nodes:
         apiServer:
           extraArgs:
             oidc-issuer-url: https://TELEPORT_PROXY
-            oidc-client-id: mcp+http://sre-mcp-demo.sre-mcp.svc.cluster.local:8080/mcp
+            oidc-client-id: mcp+http://sre-mcp-kind.sre-mcp.svc.cluster.local:8080/mcp
             oidc-username-claim: sub
             oidc-username-prefix: "teleport-oidc:"
             oidc-groups-claim: roles

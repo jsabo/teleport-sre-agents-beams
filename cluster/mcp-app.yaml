@@ -10,7 +10,7 @@
 kind: app
 version: v3
 metadata:
-  name: sre-mcp-KUBE_CLUSTER
+  name: k8s-mcp-KUBE_CLUSTER
   description: Kubernetes MCP server for SRE agents in KUBE_CLUSTER. Read tools are standing; write tools require an approved access request.
   labels:
     sre-agent: enabled
