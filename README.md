@@ -26,18 +26,11 @@ the fix is approved and applied.
 
 ## What you'll see
 
-1. You break a workload with `kubectl apply`, through Teleport: a container
-   killed for using too much memory, a volume that fills up, a typo in a
-   ConfigMap name.
-2. The agent, in a Beam, reads the cluster through Teleport and works out the
-   root cause.
-3. It files a Teleport Access Request that names the exact change: the
-   field, the old value and the new value.
-4. You approve it in the Teleport Web UI. You can approve your own agent's
-   request: the requester is the Beam's identity, not you.
-5. The agent makes that one change, and the workload is healthy again.
-6. The audit log shows every tool call with its arguments, and who approved
-   what.
+Break a workload through Teleport, and the agent in a Beam reads the
+cluster, works out the root cause, and files a Teleport Access Request
+naming the exact change. Approve it, and the agent makes that one change.
+The full walkthrough with commands is in [Run the demo](#run-the-demo);
+here's the architecture:
 
 ```mermaid
 flowchart LR
@@ -251,16 +244,16 @@ Keep three windows open:
     tsh login --request-id=<request ID>
    ```
 
-4. **Approve.** In the Web UI, open Access Requests, read the reason, and
-   approve it. Or, on your machine:
+4. **Approve.** You can approve your own agent's request here: the requester
+   is the Beam's identity, not you. In the Web UI, open Access Requests, read
+   the reason, and approve it. Or, on your machine:
 
    ```bash
    tsh request review --approve --reason="<why>" <request ID>
    ```
 
-   The request expires after the time set in `sre-agent`'s
-   `request.max_duration` (`teleport/roles.yaml`), 30 minutes by default,
-   approved or not. Nothing retries: if it expires, run step 3 again for a
+   The request expires 30 minutes after it's filed, approved or not (see
+   [Limits](#limits)). Nothing retries: if it expires, run step 3 again for a
    new request.
 
 5. **Use the approved request.** In the Beam, run the two lines the agent
@@ -369,9 +362,8 @@ it.
    events, logs and resources. Teleport hides every other tool.
 3. **Writes need an approved request.** The agent files a Teleport Access
    Request for the role `sre-agent-write` on one cluster's app, with every
-   change in the reason. A person approves or denies it. An approval lasts at
-   most 30 minutes (`sre-agent`'s `request.max_duration` in
-   `teleport/roles.yaml`).
+   change in the reason. A person approves or denies it; see
+   [Limits](#limits) for how long the approval lasts.
 4. **Every call runs as the caller.** Teleport adds a token for the caller to
    each request (`Authorization: Bearer {{internal.id_token}}`, valid for at
    most 10 minutes). kubernetes-mcp-server passes it on to the Kubernetes
