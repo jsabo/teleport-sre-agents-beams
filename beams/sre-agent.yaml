@@ -13,10 +13,19 @@ commands:
   - shell: >-
       apt-get update -qq &&
       DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv
+  # HolmesGPT caps each shell command at 800 MB of virtual memory by default;
+  # tsh, a Go program, reserves more than that when it starts. HolmesGPT reads
+  # TOOL_MEMORY_LIMIT_MB only from its own process environment at startup
+  # (holmes/common/env_vars.py), so a wrapper that sets it right before
+  # exec'ing the real binary works the same whether `holmes` is started from
+  # an interactive login shell (`tsh beams add`) or a one-off command
+  # (`tsh beams exec`), unlike /etc/profile.d, which only loads for the
+  # former.
   - shell: >-
       python3 -m venv /opt/holmesgpt &&
       /opt/holmesgpt/bin/pip install --quiet holmesgpt==0.49.0 &&
-      ln -sf /opt/holmesgpt/bin/holmes /usr/local/bin/holmes
+      printf '#!/bin/sh\nexport TOOL_MEMORY_LIMIT_MB=2048\nexec /opt/holmesgpt/bin/holmes "$@"\n' > /usr/local/bin/holmes &&
+      chmod +x /usr/local/bin/holmes
 ---
 version: v1
 metadata:
@@ -31,8 +40,6 @@ files:
     to: /etc/holmes/config/custom_toolset.yaml
   - from: ../agent/skills/teleport-change-request/SKILL.md
     to: /opt/sre-agent/skills/teleport-change-request/SKILL.md
-  - from: ../agent/holmesgpt.sh
-    to: /etc/profile.d/holmesgpt.sh
 services:
   # Phases cannot write under /home, and HolmesGPT reads ~/.holmes/config.yaml,
   # so each Beam puts it there when it starts.

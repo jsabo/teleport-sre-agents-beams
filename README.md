@@ -485,7 +485,6 @@ Talos clusters.
 | `agent/config.yaml` | HolmesGPT: the model, the skill, the shell allow-list, toolsets off |
 | `agent/model_list.yaml` | The model, through the Beams LLM Gateway |
 | `agent/skills/teleport-change-request/SKILL.md` | How the agent requests a change and applies an approved one |
-| `agent/holmesgpt.sh` | Raises HolmesGPT's per-command memory cap so `tsh` can run |
 | `demo/kind.yaml` | The quickstart cluster, with its API server trusting Teleport |
 | `demo/namespaces.yaml` | The six demo namespaces, each opened to the demo presenter's role |
 | `demo/roles.yaml` | Role `sre-demo-operator`: break and watch the demo workloads through Teleport |
